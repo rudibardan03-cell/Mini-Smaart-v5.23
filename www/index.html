@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101317">
+<title>Mini-Smaart v5.23</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101317;color:#e8edf5;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(100%,460px);background:#181d25;border:1px solid #303a48;border-radius:18px;padding:22px}
+h1{font-size:1.45rem;color:#00d7ee;margin:0 0 4px}p{color:#aab5c4;margin:0 0 18px}
+a{display:block;text-decoration:none;text-align:center;background:#00cfe8;color:#061116;font-weight:800;padding:15px;border-radius:12px}
+#status{font-size:.88rem;margin-top:16px;color:#aab5c4} .ok{color:#31d98a!important}.bad{color:#ffb454!important}
+small{display:block;color:#8d9aaa;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Mini-Smaart v5.23</h1>
+<p>Aplikasi pengukuran audio dengan dukungan input USB dua kanal (Left/Right).</p>
+<a href="Mini-Smaart.html">BUKA MINI-SMAART</a>
+<div id="status">Memeriksa plugin audio USB stereo…</div>
+<small>Gunakan sound card USB yang mendukung input stereo dan izinkan akses mikrofon saat diminta.</small>
+</main>
+<script src="usb-stereo-shim.js"></script>
+<script>
+(function(){var n=0;var t=setInterval(function(){var e=document.getElementById('status'),s=window.__usbStereo;
+if(s&&s.ready){e.textContent='Plugin USB stereo: aktif';e.className='ok';clearInterval(t)}
+else if(s&&s.ready===false){e.textContent='Plugin USB stereo tidak aktif: '+(s.reason||'plugin tidak ditemukan');e.className='bad';clearInterval(t)}
+else if(++n>40){e.textContent='Plugin belum terdeteksi. Pastikan aplikasi dibuka sebagai APK Android.';e.className='bad';clearInterval(t)}
+},200)})();
+</script>
+</body>
+</html>

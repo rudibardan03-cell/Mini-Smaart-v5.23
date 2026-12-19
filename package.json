@@ -1,0 +1,13 @@
+{
+  "name": "mini-smaart-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mini-Smaart v5.23 Android app with native USB stereo audio input",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
