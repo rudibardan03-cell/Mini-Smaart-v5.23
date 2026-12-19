@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><script src="usb-stereo-shim.js"></script>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mini-Smaart Web Analyzer v5.23</title>
+<title>Mini-Smaart Web Analyzer v5.24</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{background:#0e1012;color:#e0e0e0;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -154,7 +154,7 @@ canvas#meter-cv{position:static;inset:auto;width:100%;height:22px;display:block}
 <body>
 
 <header>
-  <div class="brand">MINI-SMAART v5.23</div>
+  <div class="brand">MINI-SMAART v5.24</div>
   <div class="controls">
     <button id="btn-mic" class="active-green">Mulai Mic</button>
     <button id="btn-noise">Pink Noise</button>
@@ -243,6 +243,7 @@ canvas#meter-cv{position:static;inset:auto;width:100%;height:22px;display:block}
     <details class="grp only-tf" id="grp-fase"><summary>Fase &amp; Delay<i class="gd">●</i><span class="gs" id="gs-fase"></span></summary><div class="grp-body">
 <div class="row only-tf"><label title="Titik waktu nol untuk fase. PHAT = rata-rata kemiringan fase 100 Hz-8 kHz (fase paling datar). Auto = puncak gelombang impulse response broadband 100 Hz-16 kHz (cara Smaart Delay Finder), tanpa perlu Trim. Puncak IR envelope = cara lama (band 200 Hz-4 kHz), butuh Trim.">Acuan fase <select id="pref-tf"><option value="auto">Auto (seperti Smaart)</option><option value="ir">Puncak IR envelope (lama)</option><option value="phat">PHAT (rata fase)</option></select></label>
       <label title="Geser acuan waktu fase saja (jarak/delay tidak berubah). Positif = fase naik terhadap frekuensi. Bawaan Auto = 0 ms (bisa diubah untuk penyetelan halus); mode IR envelope lama bawaan -0,20 ms (dicocokkan ke Smaart Live pada UCA-222 + ECM8000). Tiap mode menyimpan Trim sendiri. ±0,02 ms setara 1 sampel 44,1 kHz, yaitu resolusi delay Smaart.">Trim fase <input type="number" id="ptrim-tf" step="0.01" value="0" style="width:64px"> ms</label>
+      <label title="Auto: titik waktu nol fase dibulatkan ke sampel bulat (puncak IR broadband, nilai terbanyak dari 15 frame), seperti delay Smaart yang beresolusi 1 sampel. Matikan untuk interpolasi pecahan sampel (v5.23)."><input type="checkbox" id="pint-tf" checked> Bulatkan ke sampel (seperti Smaart)</label>
       <span id="pref-note" style="font-size:.7rem;color:#8a94a6;white-space:nowrap"></span>
       <label title="Panjang jendela FFT. 32768 = resolusi bass 2x lebih halus dan koherensi bass lebih baik, tetapi CPU 2x dan delay maksimum hanya ±186 ms (cukup untuk loopback kartu suara). Mengubahnya memuat ulang halaman.">FFT <select id="fft-tf"><option value="16384">16384 (ringan)</option><option value="32768">32768 (bass halus)</option></select></label></div>
     <div class="row only-tf"><button id="btn-pol">Polaritas: Normal</button><button id="btn-polcal" title="Anggap rantai ukur saat ini sebagai NORMAL (mis. setelah tes loopback)">Kalibrasi Polaritas</button><button id="btn-zero">Nol Latensi</button></div>
@@ -345,6 +346,7 @@ canvas#meter-cv{position:static;inset:auto;width:100%;height:22px;display:block}
       <b>v3.9:</b> <b>Kalibrasi Polaritas</b> (tab Ukur, mode Respons): ukur sekali pada rantai yang polaritasnya diketahui (mis. loopback kabel output ke input, tanpa speaker/mic) sampai label stabil, lalu tekan tombolnya. Bila hasilnya TERBALIK, semua pengukuran berikutnya (label, fase, file .txt, gambar) dikoreksi 180°; bila NORMAL, tidak ada koreksi. Tersimpan di browser; tekan lagi untuk menghapus. Sebelum dikalibrasi, perilaku sama seperti v3.8. Kalibrasi hanya berlaku untuk kombinasi mic/output yang sama saat dikalibrasi: ganti perangkat, kalibrasi ulang.<br>
       <b>v3.8:</b> (1) layar dijaga tetap menyala selama mic aktif (Wake Lock; bila browser tidak mendukung, atur waktu layar HP agar tidak mati sendiri). (2) Lencana level mic di bar bawah: dBFS puncak, <b>CLIP</b> (merah, ditahan ±2 dtk) bila input kliping, <b>LEMAH</b> (kuning) bila Pink Noise aktif tapi sinyal mic kecil; berlaku di RTA maupun Respons. (3) Koherensi diberi warna: hijau ≥ 80%, kuning 50–80%, merah &lt; 50% (noise tinggi / sinyal lemah, delay &amp; fase kurang bisa dipercaya).<br>
       <b>v3.7c:</b> angka level volume (0–100) tampil di samping slider Vol.<br>
+      <b>v5.24:</b> <b>Acuan Auto dibulatkan ke sampel (seperti Smaart)</b>: kotak centang baru di tab Ukur > Fase &amp; Delay (bawaan ON, hanya untuk Acuan fase = Auto). Titik waktu nol fase = puncak IR broadband 100 Hz-16 kHz pada sampel bulat (nilai terbanyak dari 15 frame terakhir), bukan interpolasi pecahan sampel. Alasan: pada pengukuran banding, Auto v5.23 menyisakan selisih sekitar 1 sampel (-23 µs) terhadap Smaart yang beresolusi delay 1 sampel. Delay/Jarak yang tampil ikut berupa kelipatan 1 sampel. Bila masih tersisa selisih 1 sampel, tekan Fine − / + sekali (tersimpan). Matikan centang untuk perilaku v5.23.<br>
       <b>v5.23:</b> <b>Baris alat baru</b> di bawah kotak Delay/Fine Delay: (1) <b>Capture</b> (mode Respons): satu ketukan menyimpan kurva ke daftar Trace, membekukan hasil (Pink Noise otomatis OFF), dan mengunduh .txt dengan nama otomatis (+ _info.txt bila dicentang di tab Simpan); label Trace diambil dari kolom Label gambar bila terisi. (2) <b>+ Trace</b>: menambah kurva saat ini ke daftar tanpa membekukan atau menyimpan file. (3) <b>Trace (n)</b>: daftar hingga 6 trace berwarna (magnitudo + fase) yang ditumpuk di grafik seperti Trace Smaart; ketuk titik untuk tampil/sembunyi, ketuk nama untuk mengganti, ✕ untuk hapus; tersimpan di browser. (4) <b>Cari ulang</b>: melepas Kunci Delay dan mencari delay dari awal (rata-rata diulang). (5) <b>Simpel</b>: menyembunyikan semua tab dan grup setelan kecuali Dasar (Vol, Smoothing, Rata-rata) dan Polaritas per pita, supaya layar mirip Smaart Live; ketuk lagi untuk kembali ke tampilan lengkap.<br>
       <b>v5.22:</b> <b>Fine Delay − / + dipindah ke baris sendiri tepat di bawah kotak Delay / Jarak / Polaritas</b> (mode Respons), jadi bisa dipakai tanpa membuka tab Ukur, seperti kontrol delay di Smaart Live. Di baris yang sama: tombol <b>0</b> (kembali ke 0 ms), indikator offset dalam sampel, dan tombol <b>Kunci</b> (Kunci Delay, dipindah dari tab Ukur). Tooltip menampilkan nilai dalam ms.<br>
       <b>v5.21:</b> <b>Layar HP lebih ringkas saat mengukur</b> (lebar &lt; 700 px; tampilan laptop tidak berubah): kotak Delay / Jarak / Polaritas menjadi satu baris tipis; teks keterangan di bawah angka dan baris <i>Polaritas per pita</i> beserta peringatan koherensi disembunyikan (koherensi sudah terlihat pada garis di grafik). <b>Ketuk kotak Delay atau Jarak</b> untuk membuka/menutup detailnya; ketuk kotak Polaritas tetap membuka diagnosa polaritas. Panel pengaturan di bawah grafik diberi tinggi 40% layar agar setelan lebih mudah dijangkau tanpa mengganggu grafik.<br>
@@ -508,13 +510,15 @@ const gBand = new Float32Array(GN).fill(-200), gBandPk = new Float32Array(GN).fi
 let WA = null, WC = null, splW = 'C', splT = 'Slow', splMs = null, splRaw = -100, splCal = null, splMax = -1e9, lastDt = 130;
 let dlock = false, dLockR = 0, dConf = 0;
 // v5.6: acuan waktu fase (PHAT | IR) dan trim manual (ms). Hanya mempengaruhi fase, bukan delay/jarak.
-let phRef = 'auto', phTrimMs = 0, envOff = 0, envHave = false, envPk = 0;
+let phRef = 'auto', phTrimMs = 0, envOff = 0, envHave = false, envPk = 0, phInt = true, biHist = [];   // v5.24: phInt = Auto dibulatkan ke sampel (modus 15 frame)
 // v5.16: Auto (bawaan) tidak butuh Trim (bawaan 0); mode IR envelope lama dan PHAT tetap memakai kunci lama 'ptrim_tf2' (bawaan -0,20 ms).
 const trimKey = m => m === 'auto' ? 'ptrim_auto1' : 'ptrim_tf2', trimDef = m => m === 'auto' ? 0 : -0.20;
 const trimLoad = m => { let t = trimDef(m); try { const v = parseFloat(localStorage.getItem(trimKey(m))); if (isFinite(v) && Math.abs(v) <= 5) t = v; } catch (e) {} return t; };
 const trimSave = (m, t) => { try { localStorage.setItem(trimKey(m), String(t)); } catch (e) {} };
 try { const q = localStorage.getItem('pref_tf3'); if (q === 'auto' || q === 'ir' || q === 'phat') phRef = q; } catch (e) {}
 phTrimMs = trimLoad(phRef);
+try { phInt = localStorage.getItem('pint_tf1') !== '0'; } catch (e) {}
+function biMode() { const c = {}; let bk = 0, bn = 0; for (const v of biHist) c[v] = (c[v] || 0) + 1; const sr0 = biHist.slice().sort((a, b) => a - b), med = sr0[sr0.length >> 1]; for (const k in c) { const n = c[k], kv = +k; if (n > bn || (n === bn && Math.abs(kv - med) < Math.abs(bk - med))) { bn = n; bk = kv; } } return bk; }
 const envRe = new Float64Array(N), envIm = new Float64Array(N);
 let effM = 0;   // v4.7: jumlah rata-rata efektif spektrum silang
 let avgTF = 0; try { avgTF = +localStorage.getItem('avg_tf1') || 0; } catch (e) {}
@@ -664,7 +668,7 @@ let micLabelNow = '';
 // ---------- Mic ----------
 async function startMic() {
   const sel = $('mic-dev').value, base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-  const rm = $('ref-mode').value; base.channelCount = { ideal: 2 };   // Android USB: minta 2 kanal agar L/R tersedia
+  const rm = $('ref-mode').value; if (rm) base.channelCount = { ideal: 2 };   // v5.3
   let micNote = '';
   try {
     try {
@@ -720,7 +724,7 @@ function stopMic() {
   dirty = true; draw();
 }
 function resetAvg() { if (swMode) return; tfFrames = 0; effM = 0; tfValid = false; Gxx.fill(0); Gyy.fill(0); Gxr.fill(0); Gxi.fill(0); }   // v4.7: kosongkan rata-rata saja, delay tetap
-function resetTF() { swMode = false; envHave = false; effM = 0; irMainK = -1; lastIRSign = 0; lastPhaseSign = 0; dHist = []; dlMed = null; tfFrames = 0; tfValid = false; misses = 0; Gxx.fill(0); Gyy.fill(0); Gxr.fill(0); Gxi.fill(0); }
+function resetTF() { swMode = false; envHave = false; biHist = []; effM = 0; irMainK = -1; lastIRSign = 0; lastPhaseSign = 0; dHist = []; dlMed = null; tfFrames = 0; tfValid = false; misses = 0; Gxx.fill(0); Gyy.fill(0); Gxr.fill(0); Gxi.fill(0); }
 
 // ---------- Delay, polaritas, fungsi transfer ----------
 function pushPol(s) {
@@ -1025,7 +1029,7 @@ function irEnvPeak(p) {
 }
 // v5.16: acuan fase Auto = puncak gelombang impulse response broadband (cara Smaart Delay Finder), tanpa filter envelope.
 // divG=true (derau): H = Sxy / Sxx (Gxx rata-rata) agar IR berbobot rata, bukan berbobot spektrum pink; divG=false (sweep): cRe/cIm sudah berupa H.
-function irWavePeak(p, divG) {
+function irWavePeak(p, divG, noFrac) {   // v5.24: noFrac = puncak bilangan bulat (tanpa interpolasi), seperti delay Smaart
   for (let k = 0; k <= HALF; k++) {
     let re = cRe[k], im = cIm[k];
     if (divG) { const g = Gxx[k] + 1e-20; re /= g; im /= g; }
@@ -1036,6 +1040,7 @@ function irWavePeak(p, divG) {
   fftN.transform(wRe, wIm, true);
   const R = 48; let bi = p, bv = -1;
   for (let l = p - R; l <= p + R; l++) { const v = Math.abs(wRe[(l + N) % N]); if (v > bv) { bv = v; bi = l; } }
+  if (noFrac) return bi - p;
   const e = l => Math.abs(wRe[(l + N) % N]);
   const y1 = e(bi - 1), y2 = bv, y3 = e(bi + 1), den = y1 - 2 * y2 + y3;
   let fr = den !== 0 ? 0.5 * (y1 - y3) / den : 0; if (!isFinite(fr) || Math.abs(fr) > 1) fr = 0;
@@ -1090,7 +1095,9 @@ function updateTF() {
   // v5.6: acuan waktu fase. rFine tetap dipakai untuk delay/jarak; fase memakai rComp = rFine + selisih (rata-rata pelan) + trim.
   if (stOn) stRF.push(rFine);
   let rComp = rFine;
-  if ((phRef === 'ir' || phRef === 'auto') && okc) {
+  if (phRef === 'auto' && phInt && okc) {   // v5.24: puncak IR broadband bilangan bulat, nilai yang paling sering dari 15 frame (seperti delay Smaart)
+    if (tfFrames >= 3) { const bi = irWavePeak(p, true, true) + p; if (isFinite(bi) && Math.abs(bi - rFine) < 40) { biHist.push(bi); if (biHist.length > 15) biHist.shift(); envOff = biMode() - rFine; envHave = true; } }
+  } else if ((phRef === 'ir' || phRef === 'auto') && okc) {
     const eo = phRef === 'auto' ? (tfFrames >= 3 ? irWavePeak(p, true) - (rFine - p) : NaN) : irEnvPeak(p) - (rFine - p);   // selisih puncak IR (Auto: gelombang broadband; IR: envelope) terhadap acuan PHAT (sampel)
     if (isFinite(eo) && Math.abs(eo) < 40) { envOff = envHave ? envOff + 0.08 * (eo - envOff) : eo; envHave = true; }
   }
@@ -2007,7 +2014,7 @@ function swAnalyze() {   // respons dari IR rata-rata (jendela mengikuti Gate IR
   const power = out => { for (let k = 0; k <= HALF; k++) swP[k] = hRe[k] * hRe[k] + hIm[k] * hIm[k]; gridMean(swP, out); };
   fillT(swMain); fftN.transform(hRe, hIm, false);
   for (let k = 0; k <= HALF; k++) { cRe[k] = hRe[k]; cIm[k] = hIm[k]; }
-  let eo = phRef === 'auto' ? irWavePeak(0, false) : irEnvPeak(0); if (!isFinite(eo) || Math.abs(eo) > 40) eo = 0;
+  let eo = phRef === 'auto' ? irWavePeak(0, false, phInt) : irEnvPeak(0); if (!isFinite(eo) || Math.abs(eo) > 40) eo = 0;
   swSign = polIR(0);
   swFrac = swFr.reduce((a, b) => a + b, 0) / Math.max(1, swFr.length);
   const rComp = ((phRef === 'ir' || phRef === 'auto') ? eo : swFrac) + phTrimMs * sr / 1000;
@@ -2164,11 +2171,11 @@ function exportTxt() {
   const info = [];   // v5.9: catatan setelan (sama dengan header gaya REW; juga ditulis ke _info.txt)
   {
     const lines = info;
-    lines.push('* Mini-Smaart Web Analyzer v5.23 - ' + now.toLocaleString());
+    lines.push('* Mini-Smaart Web Analyzer v5.24 - ' + now.toLocaleString());
     if (useTF) lines.push('* Gate IR: ' + (gateMs > 0 ? gateMs + ' ms (valid > ' + Math.round(gateFmin()) + ' Hz; magnitudo & fase tergerbang, koherensi tanpa gate)' : 'Off') + ' | Blanking koherensi tampilan: ' + (blankPct > 0 ? blankPct + '% (data file tidak dihapus)' : 'Off'));
     if (!useTF && bdRTA) lines.push('* Tampilan layar RTA: pita 1/' + bdRTA + ' oktaf (hanya tampilan; data pada file ini tetap sel 1/48 oktaf mentah)');
     { const sn = useTF ? smTF : smRTA; if (sn) lines.push('* Smoothing tampilan 1/' + sn + ' oktaf aktif; data pada file ini tetap mentah (tanpa smoothing)'); }
-    lines.push('* Acuan waktu fase: ' + (phRef === 'auto' ? 'Auto: puncak IR broadband 100 Hz-16 kHz (seperti Smaart), selisih dari PHAT ' + (envHave ? (envOff * 1000 / sr).toFixed(3) : '-') + ' ms' : phRef === 'ir' ? 'puncak IR (envelope 200 Hz-4 kHz), selisih dari PHAT ' + (envHave ? (envOff * 1000 / sr).toFixed(3) : '-') + ' ms' : 'PHAT 100 Hz-8 kHz') + ' | Trim fase: ' + phTrimMs.toFixed(2) + ' ms');
+    lines.push('* Acuan waktu fase: ' + (phRef === 'auto' ? 'Auto' + (phInt ? ' (dibulatkan ke sampel)' : '') + ': puncak IR broadband 100 Hz-16 kHz (seperti Smaart), selisih dari PHAT ' + (envHave ? (envOff * 1000 / sr).toFixed(3) : '-') + ' ms' : phRef === 'ir' ? 'puncak IR (envelope 200 Hz-4 kHz), selisih dari PHAT ' + (envHave ? (envOff * 1000 / sr).toFixed(3) : '-') + ' ms' : 'PHAT 100 Hz-8 kHz') + ' | Trim fase: ' + phTrimMs.toFixed(2) + ' ms');
     lines.push('* Sample rate: ' + sr + ' Hz, FFT ' + N + ', resolusi 1/' + GPO + ' oktaf');
     lines.push('* Referensi: ' + (refLoop ? 'loopback kartu suara, kanal ' + $('ref-mode').value + ' (delay absolut)' : 'digital (buffer internal)'));
     lines.push('* Suhu udara: ' + ($('temp-c').value.trim() || '-') + ' °C, kecepatan suara c = ' + getC().toFixed(1) + ' m/s');
@@ -2343,7 +2350,7 @@ $('btn-pol').addEventListener('click', () => {
 });
 $('avg-tf').value = String(avgTF);
 function fdUpdate() { const el = $('fd-val'); if (!el) return; const smp = phTrimMs * (sr || 48000) / 1000; el.textContent = (smp > 0 ? '+' : '') + smp.toFixed(1).replace('.', ',') + ' smp'; el.title = phTrimMs.toFixed(3).replace('.', ',') + ' ms'; }
-function prefNote() { fdUpdate(); const el = $('pref-note'); if (!el) return; el.textContent = (phRef === 'ir' || phRef === 'auto') ? (envHave ? 'acuan ' + (phRef === 'auto' ? 'Auto' : 'IR') + ': ' + (envOff * 1000 / sr).toFixed(3) + ' ms dari PHAT' : 'acuan ' + (phRef === 'auto' ? 'Auto' : 'IR') + ': menunggu data') : ''; }
+function prefNote() { fdUpdate(); { const pc = $('pint-tf'); if (pc) pc.disabled = phRef !== 'auto'; } const el = $('pref-note'); if (!el) return; el.textContent = (phRef === 'ir' || phRef === 'auto') ? (envHave ? 'acuan ' + (phRef === 'auto' ? (phInt ? 'Auto bulat' : 'Auto') : 'IR') + ': ' + (envOff * 1000 / sr).toFixed(3) + ' ms dari PHAT' : 'acuan ' + (phRef === 'auto' ? 'Auto' : 'IR') + ': menunggu data') : ''; }
 $('fft-tf').value = String(N);
 $('fft-tf').addEventListener('change', () => {
   const v = $('fft-tf').value;
@@ -2353,7 +2360,9 @@ $('fft-tf').addEventListener('change', () => {
 });
 $('coh-show').checked = cohShow; $('coh-show').addEventListener('change', () => { cohShow = $('coh-show').checked; try { localStorage.setItem('coh_show1', cohShow ? '1' : '0'); } catch (e) {} dirty = true; draw(); });
 $('pref-tf').value = phRef; $('ptrim-tf').value = String(phTrimMs); fdUpdate();
-$('pref-tf').addEventListener('change', () => { phRef = $('pref-tf').value; envHave = false; try { localStorage.setItem('pref_tf3', phRef); } catch (e) {} phTrimMs = trimLoad(phRef); $('ptrim-tf').value = String(phTrimMs); resetAvg(); prefNote(); });
+$('pref-tf').addEventListener('change', () => { phRef = $('pref-tf').value; envHave = false; biHist = []; try { localStorage.setItem('pref_tf3', phRef); } catch (e) {} phTrimMs = trimLoad(phRef); $('ptrim-tf').value = String(phTrimMs); resetAvg(); prefNote(); });
+$('pint-tf').checked = phInt;
+$('pint-tf').addEventListener('change', () => { phInt = $('pint-tf').checked; try { localStorage.setItem('pint_tf1', phInt ? '1' : '0'); } catch (e) {} envHave = false; biHist = []; resetAvg(); prefNote(); });
 $('ptrim-tf').addEventListener('change', () => { let t = parseFloat($('ptrim-tf').value); if (!isFinite(t)) t = 0; t = Math.max(-5, Math.min(5, t)); phTrimMs = t; $('ptrim-tf').value = String(t); trimSave(phRef, t); resetAvg(); prefNote(); });
 setInterval(prefNote, 1000);
 $('avg-tf').addEventListener('change', () => { avgTF = +$('avg-tf').value || 0; try { localStorage.setItem('avg_tf1', String(avgTF)); } catch (e) {} resetTF(); $('avg-prog').textContent = ''; });
@@ -2590,7 +2599,7 @@ function buildPng() {
   const label = ($('img-label').value || '').trim();
   const now = new Date();
   // baris 1: judul + label | waktu
-  const t1 = 'Mini-Smaart v5.23' + (label ? '  |  ' + label : '') + (view === 'tf' && gateMs > 0 ? '  |  Gate ' + gateMs + ' ms' : '');
+  const t1 = 'Mini-Smaart v5.24' + (label ? '  |  ' + label : '') + (view === 'tf' && gateMs > 0 ? '  |  Gate ' + gateMs + ' ms' : '');
   g.fillStyle = '#00e5ff'; g.textAlign = 'left'; fit(t1, Math.round(fs * 1.2), true, W * 0.62); g.fillText(t1, pad, pad + lh * 0.5);
   g.fillStyle = '#aab'; g.textAlign = 'right'; fit(now.toLocaleString(), fs, false, W * 0.34); g.fillText(now.toLocaleString(), W - pad, pad + lh * 0.5);
   // baris 2: tampilan, mic, sample rate
@@ -3005,7 +3014,7 @@ function alInit() {
   $('al-reset').addEventListener('click', () => { for (let k = 0; k < 3; k++) { AL.d[k] = 0; AL.pol[k] = 0; AL.lev[k] = 0; } AL.msg = ''; alSave(); alRender(); alDraw(); });
   $('al-copy').addEventListener('click', () => {
     const tmp = document.createElement('div'); tmp.innerHTML = alLines().map(l => l[1].replace(/<br>/g, ' ')).join('\n');
-    const txt = 'Mini-Smaart v5.23 Alignment\n' + tmp.textContent;
+    const txt = 'Mini-Smaart v5.24 Alignment\n' + tmp.textContent;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => alMsg('Ringkasan disalin.', 'ok'), () => alMsg('Gagal menyalin.', 'bd')); else alMsg('Salin tidak didukung di browser ini.', 'bd');
   });
   if (window.ResizeObserver) new ResizeObserver(() => alDraw()).observe($('al-view'));
